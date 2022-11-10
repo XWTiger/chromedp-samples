@@ -1,0 +1,67 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"github.com/chromedp/chromedp"
+	"go.uber.org/zap"
+)
+
+var log *zap.Logger
+var classUrl = "https://learn.sugon.com/curriculum/subject?id=1567842985496268801&resourceCatalog=0"
+
+func main() {
+	InitLogger()
+	fmt.Println("=============my step begin=============")
+	chromeOpsInit()
+
+}
+
+func chromeOpsInit() {
+	//建立上下文
+	ctx, _ := context.WithCancel(context.Background())
+	opts := append(chromedp.DefaultExecAllocatorOptions[:],
+		chromedp.Flag("headless", false),
+		chromedp.Flag("enable-automation", false),
+		chromedp.Flag("restore-on-startup", false),
+		chromedp.Flag("new-window", true),
+		chromedp.Flag("start-maximized", true),
+	)
+
+	allocCtx, _ := chromedp.NewExecAllocator(ctx, opts...)
+	context, _ := chromedp.NewContext(allocCtx)
+	//context, _ := chromedp.NewContext(allocCtx, chromedp.WithDebugf(olog.Printf))
+	if err := chromedp.Run(context, chromedp.Navigate("http://oa.sugon.com/")); err != nil {
+		log.Info("my god", zap.Error(err))
+	}
+	if err := chromedp.Run(context, inputPassword()); err != nil {
+		log.Info("my god", zap.Error(err))
+	}
+
+	// defer cancel()
+
+	/* err := chromedp.Run(cont,
+	       chromedp.Navigate("http://oa.sugon.com/"),
+	       chromedp.WaitVisible(`#form`, chromedp.ByID),
+
+	   )
+	   if err != nil {
+	       log.Error("chromedp error",zap.Error(err))
+
+	   }*/
+
+}
+
+func inputPassword() chromedp.Tasks {
+	return chromedp.Tasks{
+		chromedp.WaitVisible(`Username`, chromedp.ByID),
+		chromedp.SendKeys(`Username`, "", chromedp.ByID),
+		chromedp.SendKeys(`Password`, "", chromedp.ByID),
+		chromedp.WaitVisible(`//input[@value="登录"]`, chromedp.BySearch),
+		chromedp.Click(`//input[@value="登录"]`, chromedp.BySearch),
+	}
+}
+
+func InitLogger() {
+	log, _ = zap.NewProduction()
+}

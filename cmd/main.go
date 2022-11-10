@@ -31,7 +31,7 @@ func chromeOpsInit() {
 	allocCtx, _ := chromedp.NewExecAllocator(ctx, opts...)
 	context, _ := chromedp.NewContext(allocCtx)
 	//context, _ := chromedp.NewContext(allocCtx, chromedp.WithDebugf(olog.Printf))
-	if err := chromedp.Run(context, chromedp.Navigate("http://oa.sugon.com/")); err != nil {
+	if err := chromedp.Run(context, chromedp.Navigate("")); err != nil {
 		log.Info("my god", zap.Error(err))
 	}
 	if err := chromedp.Run(context, inputPassword()); err != nil {

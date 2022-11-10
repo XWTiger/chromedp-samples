@@ -2,7 +2,9 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"github.com/chromedp/cdproto/network"
 	"github.com/chromedp/chromedp"
 	"go.uber.org/zap"
 )
@@ -59,6 +61,16 @@ func inputPassword() chromedp.Tasks {
 		chromedp.SendKeys(`Password`, "", chromedp.ByID),
 		chromedp.WaitVisible(`//input[@value="登录"]`, chromedp.BySearch),
 		chromedp.Click(`//input[@value="登录"]`, chromedp.BySearch),
+		chromedp.WaitVisible(`//img[@alt="学习平台"]`, chromedp.BySearch),
+		chromedp.ActionFunc(func(ctx context.Context) error {
+			cookies, err := network.GetAllCookies().Do(ctx)
+			jsonstr, err := json.Marshal(cookies)
+			log.Info(string(jsonstr))
+			if err != nil {
+				return err
+			}
+			return nil
+		}),
 	}
 }
 

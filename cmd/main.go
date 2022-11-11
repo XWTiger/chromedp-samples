@@ -1,6 +1,7 @@
 package main
 
 import (
+	"ailearn/action"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -11,6 +12,8 @@ import (
 
 var log *zap.Logger
 var classUrl = "https://learn.sugon.com/curriculum/subject?id=1567842985496268801&resourceCatalog=0"
+
+var info action.Info
 
 func main() {
 	InitLogger()
@@ -39,18 +42,13 @@ func chromeOpsInit() {
 	if err := chromedp.Run(context, inputPassword()); err != nil {
 		log.Info("my god", zap.Error(err))
 	}
+	var scoreAction action.ScoreInterface = info
+	scoreAction.Exec()
 
+	/*if err := chromedp.Run(context, chromedp.Navigate(classUrl)); err != nil {
+		log.Info("my god", zap.Error(err))
+	}*/
 	// defer cancel()
-
-	/* err := chromedp.Run(cont,
-	       chromedp.Navigate("http://oa.sugon.com/"),
-	       chromedp.WaitVisible(`#form`, chromedp.ByID),
-
-	   )
-	   if err != nil {
-	       log.Error("chromedp error",zap.Error(err))
-
-	   }*/
 
 }
 
@@ -64,6 +62,7 @@ func inputPassword() chromedp.Tasks {
 		chromedp.WaitVisible(`//img[@alt="学习平台"]`, chromedp.BySearch),
 		chromedp.ActionFunc(func(ctx context.Context) error {
 			cookies, err := network.GetAllCookies().Do(ctx)
+			info = *action.New(cookies)
 			jsonstr, err := json.Marshal(cookies)
 			log.Info(string(jsonstr))
 			if err != nil {

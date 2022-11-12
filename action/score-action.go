@@ -7,11 +7,15 @@ import (
 	"io/ioutil"
 	"net/http"
 	"strings"
+	"time"
 )
 
-const likeUrl = "https://learn.asu2gon.com/api/course/userscore/saveLike"
-const commentUrl = "https://learn.asu2gon.com/api/course/comment/saveCourse"
-const saveCourseScore = "https://learn.asu2gon.com/api/course/userscore/saveCourseScore" //课程评分
+const likeUrl = "https://learn.sugon.com/api/course/userscore/saveLike"
+const commentUrl = "https://learn.sugon.com/api/course/comment/saveCourse"
+const saveCourseScore = "https://learn.sugon.com/api/course/userscore/saveCourseScore" //课程评分
+const videUrl = "https://learn.sugon.com/api/course/usercourseresource/online"
+const sleepTime = 3000
+
 var log *zap.Logger
 
 type ScoreInterface interface {
@@ -19,6 +23,7 @@ type ScoreInterface interface {
 }
 type Info struct {
 	cookies []*network.Cookie
+	token   string
 }
 
 func New(cookies []*network.Cookie) *Info {
@@ -30,6 +35,7 @@ func New(cookies []*network.Cookie) *Info {
 func (i Info) Exec() {
 	InitLogger()
 	i.requestAndComment()
+	i.seeVideo()
 }
 
 func (i Info) requestAndComment() {
@@ -42,7 +48,7 @@ func (i Info) requestAndComment() {
 		if strings.Compare(cookie.Name, "DP_Token") == 0 {
 			token = cookie.Value
 		}
-		sb.Write([]byte(cookie.Name + "=" + cookie.Value + "; "))
+		sb.Write([]byte(cookie.Name + "=" + cookie.Value + ";"))
 	}
 	clientCook := &http.Cookie{Name: "cookie", Value: sb.String()}
 
@@ -52,6 +58,7 @@ func (i Info) requestAndComment() {
 		fmt.Println("token is empty")
 		return
 	}
+	i.token = token
 	client := &http.Client{}
 	req.Header.Add("oatoken", token)
 	req.Header.Add("Content-Type", "application/json")
@@ -63,6 +70,7 @@ func (i Info) requestAndComment() {
 	defer resp.Body.Close()
 	b, _ := ioutil.ReadAll(resp.Body)
 	fmt.Println(string(b))
+	time.Sleep(sleepTime)
 	//==================comment=================
 	fmt.Println("===============comment==============")
 	var commentParas = "{\"thirdId\":\"1567842985496268801\",\"type\":\"FORUM\",\"commentId\":null,\"content\":\"666666\",\"anonymous\":1,\"firstCommentId\":null,\"replyObjectItcode\":null,\"replyObjectName\":null,\"replyObjectAvatar\":null,\"thirdPartName\":\"存储基础知识\"}"
@@ -78,8 +86,9 @@ func (i Info) requestAndComment() {
 	defer resp2.Body.Close()
 	b2, _ := ioutil.ReadAll(resp2.Body)
 	fmt.Println(string(b2))
+	time.Sleep(sleepTime)
 	//================ score=================
-	fmt.Println("===============score==============")
+	/*fmt.Println("===============score==============")
 	var scoreParams = "{\"score\":4,\"thirdPartId\":\"1590302566960824321\",\"thirdPartName\":\"项目竞争过程管理\",\"typeCode\":\"COURSE\"}"
 	req3, err := http.NewRequest("POST", saveCourseScore, strings.NewReader(scoreParams))
 	req3.AddCookie(clientCook)
@@ -93,7 +102,40 @@ func (i Info) requestAndComment() {
 	defer resp3.Body.Close()
 	b3, _ := ioutil.ReadAll(resp3.Body)
 	fmt.Println(string(b3))
+	time.Sleep(sleepTime)*/
 
+}
+
+func (i Info) seeVideo() {
+	var params = "{\"courseId\":\"1575034187320528897\",\"courseResourceId\":\"1575034439230427138\",\"studyTime\":600,\"type\":0,\"state\":1,\"itemStudyTime\":600,\"resourceTime\":\"3905\"}"
+	var token string
+	var sb = new(strings.Builder)
+	for _, cookie := range i.cookies {
+		if strings.Compare(cookie.Name, "DP_Token") == 0 {
+			token = cookie.Value
+		}
+		sb.Write([]byte(cookie.Name + "=" + cookie.Value + ";"))
+	}
+	clientCook := &http.Cookie{Name: "cookie", Value: sb.String()}
+
+	req, _ := http.NewRequest("POST", videUrl, strings.NewReader(params))
+	req.AddCookie(clientCook)
+	if len(token) <= 0 {
+		fmt.Println("token is empty")
+		return
+	}
+	i.token = token
+	client := &http.Client{}
+	req.Header.Add("oatoken", token)
+	req.Header.Add("Content-Type", "application/json")
+	resp, err := client.Do(req)
+	if err != nil {
+		log.Error("看视频失败", zap.Error(err))
+		return
+	}
+	defer resp.Body.Close()
+	b, _ := ioutil.ReadAll(resp.Body)
+	fmt.Println(string(b))
 }
 func InitLogger() {
 	log, _ = zap.NewProduction()

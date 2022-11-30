@@ -67,7 +67,9 @@ func (i Info) requestAndComment() {
 		return
 	}
 	i.token = token
-	client := &http.Client{}
+	client := &http.Client{
+		Timeout: 6 * time.Second,
+	}
 	req.Header.Add("oatoken", token)
 	req.Header.Add("Content-Type", "application/json")
 	resp, err := client.Do(req)
@@ -137,7 +139,7 @@ func (i Info) seeVideo() {
 		return
 	}
 	i.token = token
-	client := &http.Client{}
+	client := &http.Client{Timeout: 6 * time.Second}
 	req.Header.Add("oatoken", token)
 	req.Header.Add("Content-Type", "application/json")
 	resp, err := client.Do(req)

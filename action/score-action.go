@@ -36,7 +36,9 @@ func (i Info) Exec() {
 	InitLogger()
 	i.requestAndComment()
 	i.seeVideo()
-	time.Sleep(sleepTime * time.Second)
+	time.Sleep(sleepTime * 100 * time.Second)
+	i.seeVideo()
+	time.Sleep(sleepTime * 2 * 100 * time.Second)
 	i.seeVideo()
 }
 
@@ -147,6 +149,7 @@ func (i Info) seeVideo() {
 	b, _ := ioutil.ReadAll(resp.Body)
 	fmt.Println(string(b))
 	time.Sleep(sleepTime * time.Second)
+	fmt.Println("===================finished video==================")
 }
 func InitLogger() {
 	log, _ = zap.NewProduction()

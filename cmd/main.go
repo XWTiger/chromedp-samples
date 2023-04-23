@@ -46,11 +46,13 @@ func main() {
 
 	rand.Seed(time.Now().UnixNano())
 	num := rand.Intn(100)
-	//time.Sleep(time.Second * time.Duration(num))
+
 	fmt.Println(configuration.Url)
 
 	fmt.Println("=============my step begin=============", num)
+	time.Sleep(time.Second * time.Duration(num))
 	chromeOpsInit()
+	os.Exit(0)
 
 }
 
@@ -77,23 +79,32 @@ func chromeOpsInit() {
 	var scoreAction action.ScoreInterface = info
 	scoreAction.Exec()
 
-	/*if err := chromedp.Run(context, chromedp.Navigate(classUrl)); err != nil {
+	if err := chromedp.Run(context, chromedp.Navigate(classUrl)); err != nil {
 		log.Info("my god", zap.Error(err))
-	}*/
+	}
 	defer cancel()
 
 }
 
 func inputPassword() chromedp.Tasks {
 	return chromedp.Tasks{
-		chromedp.WaitVisible(`Username`, chromedp.ByID),
-		chromedp.SendKeys(`Username`, configuration.Name, chromedp.ByID),
-		chromedp.SendKeys(`Password`, configuration.Key, chromedp.ByID),
-		chromedp.WaitVisible(`//input[@value="登录"]`, chromedp.BySearch),
-		chromedp.Click(`//input[@value="登录"]`, chromedp.BySearch),
-		chromedp.WaitVisible(`//img[@alt="学习平台"]`, chromedp.BySearch),
+		chromedp.WaitVisible(`app`, chromedp.ByID),
+		chromedp.SendKeys(`#app > div.hello > form > div:nth-child(1) > div > div > input`, configuration.Name, chromedp.ByQuery),
+		chromedp.SendKeys(`#app > div.hello > form > div:nth-child(2) > div > div > input`, configuration.Key, chromedp.ByQuery),
+		chromedp.Click(`#app > div.hello > form > div:nth-child(3) > div > button`, chromedp.ByQuery),
+		chromedp.WaitVisible("#bigindex_bigbox > div.bigindex_last > div > div:nth-child(4) > img", chromedp.ByQuery),
 		chromedp.ActionFunc(func(ctx context.Context) error {
-			cookies, err := network.GetAllCookies().Do(ctx)
+
+			var localStorage string
+			result := chromedp.Evaluate(`sessionStorage.getItem('token')`, &localStorage)
+			result.Do(ctx)
+			//chromedp.Evaluate("sessionStorage.getItem('token')", &res)
+			cookies := make([]*network.Cookie, 0)
+			cc := network.Cookie{
+				Name:  "DP_Token",
+				Value: localStorage,
+			}
+			cookies = append(cookies, &cc)
 			info = *action.New(cookies)
 			jsonstr, err := json.Marshal(cookies)
 			log.Info(string(jsonstr))

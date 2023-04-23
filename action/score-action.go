@@ -61,7 +61,7 @@ func (i Info) requestAndComment() {
 	clientCook := &http.Cookie{Name: "cookie", Value: sb.String()}
 
 	req, _ := http.NewRequest("POST", likeUrl, strings.NewReader(params))
-	req.AddCookie(clientCook)
+	//req.AddCookie(clientCook)
 	if len(token) <= 0 {
 		fmt.Println("token is empty")
 		return
@@ -70,7 +70,7 @@ func (i Info) requestAndComment() {
 	client := &http.Client{
 		Timeout: 6 * time.Second,
 	}
-	req.Header.Add("oatoken", token)
+	req.Header.Add("token", token)
 	req.Header.Add("Content-Type", "application/json")
 	resp, err := client.Do(req)
 	if err != nil {
@@ -86,7 +86,7 @@ func (i Info) requestAndComment() {
 	var commentParas = "{\"thirdId\":\"1567842985496268801\",\"type\":\"FORUM\",\"commentId\":null,\"content\":\"666666\",\"anonymous\":1,\"firstCommentId\":null,\"replyObjectItcode\":null,\"replyObjectName\":null,\"replyObjectAvatar\":null,\"thirdPartName\":\"存储基础知识\"}"
 	req2, err := http.NewRequest("POST", commentUrl, strings.NewReader(commentParas))
 	req2.AddCookie(clientCook)
-	req2.Header.Add("oatoken", token)
+	req2.Header.Add("token", token)
 	req2.Header.Add("Content-Type", "application/json")
 	resp2, err := client.Do(req2)
 	if err != nil {
@@ -140,7 +140,7 @@ func (i Info) seeVideo() {
 	}
 	i.token = token
 	client := &http.Client{Timeout: 6 * time.Second}
-	req.Header.Add("oatoken", token)
+	req.Header.Add("token", token)
 	req.Header.Add("Content-Type", "application/json")
 	resp, err := client.Do(req)
 	if err != nil {

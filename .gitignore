@@ -12,6 +12,8 @@ _cgo_gotypes.go
 _cgo_export.*
 *.exe
 *.yml
+cmd/*.exe
+cmd/*.yml
 
 # 编译文件 #
 ###################
